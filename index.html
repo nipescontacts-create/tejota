@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restaurante San Agustín · Jumilla · Murcia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  img { max-width: 100%; display: block; }
+  button { cursor: pointer; border: none; background: none; font: inherit; }
+  ul { list-style: none; }
+  a { text-decoration: none; color: inherit; }
+}
+
+@layer tokens {
+  :root {
+    /* Superficie */
+    --color-bg-primary: #0f0d0a;
+    --color-bg-secondary: #1a1610;
+    --color-bg-elevated: #231e16;
+    --color-bg-inverse: #f2ead8;
+    --color-bg-inverse-muted: #e8dcc4;
+
+    /* Texto */
+    --color-text-primary: #f2ead8;
+    --color-text-secondary: rgba(242,234,216,0.6);
+    --color-text-muted: rgba(242,234,216,0.35);
+    --color-text-inverse: #0f0d0a;
+    --color-text-inverse-muted: rgba(15,13,10,0.55);
+
+    /* Acento — usar con disciplina quirúrgica */
+    --color-accent: #c4973a;
+    --color-accent-light: #d9b06a;
+    --color-accent-dim: rgba(196,151,58,0.15);
+
+    /* Bordes */
+    --color-border-subtle: rgba(242,234,216,0.08);
+    --color-border-default: rgba(242,234,216,0.15);
+    --color-border-accent: rgba(196,151,58,0.3);
+
+    /* Tipografía — escala modular 1.25 */
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.563rem;
+    --text-3xl: 1.953rem;
+    --text-4xl: 2.441rem;
+    --text-5xl: 3.052rem;
+    --text-hero: clamp(3.8rem, 9vw, 7.5rem);
+
+    /* Espaciado 8pt */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+    --space-8: 4rem;
+    --space-9: 6rem;
+    --space-10: 8rem;
+
+    /* Easing */
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-in-out-expo: cubic-bezier(0.87, 0, 0.13, 1);
+
+    /* Layout */
+    --section-padding: clamp(5rem, 10vw, 9rem);
+    --container-padding: clamp(1.5rem, 5vw, 4rem);
+  }
+}
+
+@layer base {
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    line-height: 1.7;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  h1, h2, h3 {
+    font-family: 'Playfair Display', Georgia, serif;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-bg-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+    border-radius: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ═══════════════════════════════════
+   CURSOR PERSONALIZADO
+═══════════════════════════════════ */
+.cursor-dot {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  background: var(--color-accent);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s, width 0.2s var(--ease-out-expo), height 0.2s var(--ease-out-expo);
+  will-change: transform;
+}
+
+.cursor-follower {
+  position: fixed;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(196,151,58,0.5);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.3s;
+  will-change: transform;
+}
+
+.cursor-follower.hover {
+  width: 60px;
+  height: 60px;
+  border-color: var(--color-accent);
+  background: var(--color-accent-dim);
+}
+
+@media (hover: none) {
+  .cursor-dot, .cursor-follower { display: none; }
+  body { cursor: auto; }
+}
+
+/* ═══════════════════════════════════
+   NAV
+═══════════════════════════════════ */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: var(--space-6) var(--container-padding);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.5s var(--ease-out-expo);
+  opacity: 0;
+  transform: translateY(-20px);
+}
+
+.nav.scrolled {
+  padding: var(--space-4) var(--container-padding);
+  background: rgba(15,13,10,0.88);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: var(--text-xl);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--color-text-primary);
+}
+
+.nav-logo em {
+  font-style: italic;
+  color: var(--color-accent);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-7);
+}
+
+.nav-link {
+  font-size: var(--text-xs);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  position: relative;
+  transition: color 0.2s;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  left: 0; right: 100%;
+  height: 1px;
+  background: var(--color-accent);
+  transition: right 0.35s var(--ease-out-expo);
+}
+
+.nav-link:hover { color: var(--color-text-primary); }
+.nav-link:hover::after { right: 0; }
+
+.nav-cta {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-bg-primary);
+  background: var(--color-accent);
+  padding: var(--space-3) var(--space-5);
+  border-radius: 2px;
+  transition: background 0.2s, transform 0.3s var(--ease-out-back);
+}
+
+.nav-cta:hover {
+  background: var(--color-accent-light);
+  transform: translateY(-2px);
+}
+
+/* ═══════════════════════════════════
+   HERO — LAYOUT ASIMÉTRICO
+═══════════════════════════════════ */
+.hero {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 5fr 3fr;
+  grid-template-rows: 1fr auto;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Textura noise sobre el fondo */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hero-bg-line {
+  position: absolute;
+  top: 0; bottom: 0;
+  left: calc(5fr);
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, var(--color-border-accent) 20%, var(--color-border-accent) 80%, transparent);
+  opacity: 0;
+}
+
+.hero-left {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: var(--space-10) var(--space-9) var(--space-10) var(--container-padding);
+  position: relative;
+  z-index: 2;
+}
+
+.hero-eyebrow {
+  font-size: var(--text-xs);
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin-bottom: var(--space-5);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  overflow: hidden;
+}
+
+.hero-eyebrow-line {
+  display: inline-block;
+  width: 32px;
+  height: 1px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.hero-title {
+  font-size: var(--text-hero);
+  font-weight: 400;
+  color: var(--color-text-primary);
+  line-height: 1.0;
+  letter-spacing: -0.03em;
+  margin-bottom: var(--space-6);
+  overflow: hidden;
+}
+
+.hero-title em {
+  font-style: italic;
+  color: var(--color-accent);
+  display: block;
+}
+
+.hero-title .word-wrap {
+  overflow: hidden;
+  display: block;
+}
+
+.hero-subtitle {
+  font-size: var(--text-lg);
+  font-weight: 300;
+  color: var(--color-text-secondary);
+  max-width: 480px;
+  line-height: 1.7;
+  margin-bottom: var(--space-8);
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.hero-actions {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.btn-primary {
+  font-family: 'DM Sans', sans-serif;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: var(--color-accent);
+  color: var(--color-bg-primary);
+  padding: var(--space-4) var(--space-7);
+  border-radius: 2px;
+  display: inline-block;
+  transition: background 0.2s, transform 0.4s var(--ease-out-back), box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.1);
+  transform: translateX(-100%);
+  transition: transform 0.4s var(--ease-out-expo);
+}
+
+.btn-primary:hover::after { transform: translateX(0); }
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px rgba(196,151,58,0.25);
+}
+
+.btn-ghost {
+  font-family: 'DM Sans', sans-serif;
+  font-size: var(--text-xs);
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-default);
+  padding: var(--space-4) var(--space-7);
+  border-radius: 2px;
+  display: inline-block;
+  transition: border-color 0.2s, color 0.2s, transform 0.3s var(--ease-out-back);
+}
+
+.btn-ghost:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  transform: translateY(-3px);
+}
+
+.hero-right {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: var(--space-10) var(--container-padding) var(--space-7) var(--space-6);
+  border-left: 1px solid var(--color-border-subtle);
+  position: relative;
+  z-index: 2;
+  opacity: 0;
+  transform: translateX(30px);
+}
+
+.hero-rating-block {
+  margin-bottom: var(--space-8);
+}
+
+.rating-number {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(4rem, 7vw, 6rem);
+  font-weight: 400;
+  color: var(--color-accent);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.rating-stars {
+  display: flex;
+  gap: 3px;
+  margin: var(--space-2) 0;
+}
+
+.star {
+  width: 14px;
+  height: 14px;
+  fill: var(--color-accent);
+}
+
+.star.half { fill: none; stroke: var(--color-accent); stroke-width: 1.5; }
+
+.rating-label {
+  font-size: var(--text-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.hero-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.hero-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.hero-info-label {
+  font-size: var(--text-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.hero-info-value {
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+  line-height: 1.5;
+}
+
+.hero-scroll {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--container-padding);
+  border-top: 1px solid var(--color-border-subtle);
+  z-index: 2;
+  opacity: 0;
+}
+
+.scroll-line {
+  width: 40px;
+  height: 1px;
+  background: var(--color-text-muted);
+  position: relative;
+  overflow: hidden;
+}
+
+.scroll-line::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%;
+  height: 100%;
+  background: var(--color-accent);
+  animation: scroll-pulse 2s var(--ease-in-out-expo) infinite;
+}
+
+@keyframes scroll-pulse {
+  0% { left: -100%; }
+  50% { left: 0%; }
+  100% { left: 100%; }
+}
+
+.scroll-text {
+  font-size: var(--text-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* ═══════════════════════════════════
+   SECCION LABEL GLOBAL
+═══════════════════════════════════ */
+.section-eyebrow {
+  font-size: var(--text-xs);
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin-bottom: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.section-eyebrow::before {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 1px;
+  background: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.section-title {
+  font-size: clamp(var(--text-4xl), 5vw, var(--text-5xl));
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+
+.section-title em {
+  font-style: italic;
+  color: var(--color-accent);
+}
+
+/* Reveal animation class */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s var(--ease-out-expo), transform 0.8s var(--ease-out-expo);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-clip {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.9s var(--ease-out-expo);
+}
+
+.reveal-clip.visible {
+  clip-path: inset(0 0 0% 0);
+}
+
+/* ═══════════════════════════════════
+   NOSOTROS — LAYOUT ASIMÉTRICO 3/7
+═══════════════════════════════════ */
+.about {
+  padding: var(--section-padding) var(--container-padding);
+  background: var(--color-bg-secondary);
+  position: relative;
+  overflow: hidden;
+}
+
+.about::before {
+  content: 'San Agustín';
+  position: absolute;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(5rem, 14vw, 14rem);
+  font-style: italic;
+  font-weight: 400;
+  color: rgba(242,234,216,0.025);
+  top: 50%;
+  right: -2rem;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+  letter-spacing: -0.03em;
+}
+
+.about-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 3fr 7fr;
+  gap: var(--space-10);
+  align-items: start;
+}
+
+.about-left {
+  position: sticky;
+  top: 8rem;
+}
+
+.about-right {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-6);
+}
+
+.about-lead {
+  font-family: 'Playfair Display', serif;
+  font-size: var(--text-2xl);
+  font-weight: 400;
+  font-style: italic;
+  color: var(--color-text-primary);
+  line-height: 1.4;
+  margin-top: var(--space-7);
+  margin-bottom: var(--space-6);
+}
+
+.about-body {
+  font-size: var(--text-base);
+  color: var(--color-text-secondary);
+  line-height: 1.75;
+}
+
+.about-stat {
+  padding: var(--space-7) var(--space-6);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 4px;
+  background: var(--color-bg-elevated);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 180px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s, transform 0.5s var(--ease-out-back);
+  cursor: default;
+}
+
+.about-stat::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 2px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s var(--ease-out-expo);
+}
+
+.about-stat:hover { border-color: var(--color-border-accent); transform: translateY(-4px); }
+.about-stat:hover::before { transform: scaleX(1); }
+
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: var(--text-4xl);
+  font-weight: 400;
+  color: var(--color-accent);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.stat-label-text {
+  font-size: var(--text-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.about-feature {
+  padding: var(--space-6);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 4px;
+  background: var(--color-bg-elevated);
+  transition: border-color 0.3s, transform 0.5s var(--ease-out-back);
+}
+
+.about-feature:hover { border-color: var(--color-border-accent); transform: translateY(-4px); }
+
+.feature-label {
+  font-size: var(--text-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin-bottom: var(--space-3);
+}
+
+.feature-title {
+  font-family: 'Playfair Display', serif;
+  font-size: var(--text-xl);
+  font-weight: 400;
+  font-style: italic;
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-3);
+}
+
+.feature-desc {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.65;
+}
+
+/* ═══════════════════════════════════
+   CARTA — FONDO INVERSO
+═══════════════════════════════════ */
+.carta {
+  background: var(--color-bg-inverse);
+  padding: var(--section-padding) var(--container-padding);
+  position: relative;
+  overflow: hidden;
+}
+
+.carta-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.carta .section-eyebrow { color: rgba(15,13,10,0.4); }
+.carta .section-eyebrow::before { background: rgba(15,13,10,0.3); }
+.carta .section-title { color: var(--color-text-inverse); }
+
+.carta-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid rgba(15,13,10,0.12);
+  margin: var(--space-8) 0 var(--space-7);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.carta-tab {
+  font-family: 'DM Sans', sans-serif;
+  font-size: var(--text-xs);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(15,13,10,0.4);
+  padding: var(--space-3) var(--space-6);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  white-space: nowrap;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.carta-tab.active {
+  color: var(--color-text-inverse);
+  border-bottom-color: var(--color-text-inverse);
+}
+
+.carta-tab:hover:not(.active) { color: rgba(15,13,10,0.7); }
+
+.carta-panel { display: none; }
+.carta-panel.active { display: block; }
+
+.carta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr));
+  gap: 1px;
+  background: rgba(15,13,10,0.08);
+  border: 1px solid rgba(15,13,10,0.08);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.carta-item {
+  background: var(--color-bg-inverse);
+  padding: var(--space-5) var(--space-6);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-5);
+  transition: background 0.2s;
+}
+
+.carta-item:hover { background: var(--color-bg-inverse-muted); }
+
+.carta-item-info { flex: 1; }
+
+.carta-item-name {
+  font-family: 'Playfair Display', serif;
+  font-size: var(--text-lg);
+  font-weight: 400;
+  color: var(--color-text-inverse);
+  line-height: 1.3;
+  margin-bottom: var(--space-1);
+}
+
+.carta-item-desc {
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  color: var(--color-text-inverse-muted);
+  line-height: 1.5;
+}
+
+.carta-tag {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  border: 1px solid rgba(196,151,58,0.4);
+  padding: 2px 7px;
+  border-radius: 2px;
+  margin-left: var(--space-2);
+  vertical-align: middle;
+  background: rgba(196,151,58,0.06);
+}
+
+.carta-price {
+  font-family: 'Playfair Display', serif;
+  font-size: var(--text-xl);
+  font-weight: 400;
+  color: var(--color-text-inverse);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.carta-note {
+  margin-top: var(--space-6);
+  padding: var(--space-5) var(--space-6);
+  background: rgba(15,13,10,0.04);
+  border-left: 2px solid rgba(15,13,10,0.15);
+  border-radius: 0 3px 3px 0;
+}
+
+.carta-note p {
+  font-size: var(--text-sm);
+  color: var(--color-text-inverse-muted);
+  line-height: 1.7;
+}
+
+.carta-cta-row {
+  margin-top: var(--space-7);
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.btn-dark {
+  font-family: 'DM Sans', sans-serif;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: var(--color-text-inverse);
+  color: var(--color-bg-inverse);
+  padding: var(--space-4) var(--space-7);
+  border-radius: 2px;
+  display: inline-block;
+  transition: opacity 0.2s, transform 0.35s var(--ease-out-back);
+}
+
+.btn-dark:hover { opacity: 0.8; transform: translateY(-2px); }
+
+.carta-full-link {
+  font-size: var(--text-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-inverse-muted);
+  border-bottom: 1px solid rgba(15,13,10,0.2);
+  padding-bottom: 2px;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.carta-full-link:hover {
+  color: var(--color-text-inverse);
+  border-color: var(--color-text-inverse);
+}
+
+/* ═══════════════════════════════════
+   RESEÑAS — FONDO OSCURO
+═══════════════════════════════════ */
+.resenas {
+  padding: var(--section-padding) var(--container-padding);
+  background: var(--color-bg-primary);
+  position: relative;
+  overflow: hidden;
+}
+
+.resenas-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.resenas-header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: var(--space-8);
+  margin-bottom: var(--space-9);
+}
+
+.score-display { text-align: right; }
+
+.score-big {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(4rem, 8vw, 7rem);
+  font-weight: 400;
+  color: var(--color-accent);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.score-sub {
+  font-size: var(--text-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-top: var(--space-2);
+}
+
+.reviews-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.review-card {
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 4px;
+  padding: var(--space-7);
+  background: var(--color-bg-secondary);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color 0.3s, transform 0.5s var(--ease-out-back);
+  cursor: default;
+}
+
+.review-card:hover {
+  border-color: var(--color-border-accent);
+  transform: translateY(-6px);
+  box-shadow:
+    0.3px 0.5px 0.7px rgba(0,0,0,0.5),
+    0.8px 1.6px 2px rgba(0,0,0,0.4),
+    2.1px 4.1px 5.2px rgba(0,0,0,0.3),
+    5px 10px 12.6px rgba(0,0,0,0.2);
+}
+
+.review-card.featured {
+  border-color: var(--color-border-accent);
+  background: var(--color-bg-elevated);
+}
+
+.review-quote-mark {
+  font-family: 'Playfair Display', serif;
+  font-size: 5rem;
+  color: var(--color-accent);
+  opacity: 0.2;
+  line-height: 0.7;
+  margin-bottom: var(--space-4);
+  display: block;
+}
+
+.review-text {
+  font-family: 'Playfair Display', serif;
+  font-size: var(--text-lg);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--color-text-primary);
+  line-height: 1.6;
+  flex: 1;
+  margin-bottom: var(--space-6);
+}
+
+.review-card:not(.featured) .review-text {
+  font-size: var(--text-base);
+}
+
+.review-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.review-author-name {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text-primary);
+  margin-bottom: 2px;
+}
+
+.review-author-meta {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  letter-spacing: 0.06em;
+}
+
+.review-stars-small {
+  display: flex;
+  gap: 2px;
+}
+
+.review-stars-small svg {
+  width: 12px;
+  height: 12px;
+  fill: var(--color-accent);
+}
+
+/* ═══════════════════════════════════
+   HORARIOS + CONTACTO
+═══════════════════════════════════ */
+.info {
+  padding: var(--section-padding) var(--container-padding);
+  background: var(--color-bg-secondary);
+}
+
+.info-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-10);
+  align-items: start;
+}
+
+.hours-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: var(--space-7);
+}
+
+.hours-table tr {
+  border-bottom: 1px solid var(--color-border-subtle);
+  transition: background 0.15s;
+}
+
+.hours-table tr:first-child { border-top: 1px solid var(--color-border-subtle); }
+.hours-table tr:hover { background: rgba(242,234,216,0.02); }
+
+.hours-table td {
+  padding: var(--space-4) 0;
+  font-size: var(--text-sm);
+}
+
+.hours-table .day {
+  color: var(--color-text-secondary);
+  font-weight: 300;
+  letter-spacing: 0.04em;
+}
+
+.hours-table .time {
+  text-align: right;
+  color: var(--color-text-primary);
+}
+
+.hours-table .closed {
+  color: rgba(242,234,216,0.2);
+  font-style: italic;
+}
+
+.hours-table tr.today .day {
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+.hours-table tr.today .time {
+  color: var(--color-accent);
+}
+
+.contact-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: var(--space-7);
+}
+
+.contact-item {
+  display: flex;
+  gap: var(--space-5);
+  align-items: flex-start;
+  padding: var(--space-5) 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.contact-item:first-child { border-top: 1px solid var(--color-border-subtle); }
+
+.contact-label {
+  font-size: var(--text-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  min-width: 80px;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.contact-value {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.contact-value a {
+  color: var(--color-text-primary);
+  border-bottom: 1px solid var(--color-border-subtle);
+  padding-bottom: 1px;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.contact-value a:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.maps-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  font-size: var(--text-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  transition: gap 0.3s var(--ease-out-expo), opacity 0.2s;
+}
+
+.maps-link:hover { gap: var(--space-5); opacity: 0.8; }
+
+.maps-arrow {
+  width: 20px;
+  height: 1px;
+  background: var(--color-accent);
+  position: relative;
+  transition: width 0.3s var(--ease-out-expo);
+}
+
+.maps-arrow::after {
+  content: '';
+  position: absolute;
+  right: 0; top: -3px;
+  width: 7px; height: 7px;
+  border-top: 1px solid var(--color-accent);
+  border-right: 1px solid var(--color-accent);
+  transform: rotate(45deg);
+}
+
+.maps-link:hover .maps-arrow { width: 32px; }
+
+/* ═══════════════════════════════════
+   FOOTER
+═══════════════════════════════════ */
+footer {
+  background: var(--color-bg-primary);
+  border-top: 1px solid var(--color-border-subtle);
+  padding: var(--space-9) var(--container-padding) var(--space-6);
+}
+
+.footer-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: var(--space-9);
+  padding-bottom: var(--space-8);
+  border-bottom: 1px solid var(--color-border-subtle);
+  margin-bottom: var(--space-6);
+}
+
+.footer-brand-name {
+  font-family: 'Playfair Display', serif;
+  font-size: var(--text-2xl);
+  font-weight: 400;
+  color: var(--color-text-primary);
+  display: block;
+  margin-bottom: var(--space-4);
+  letter-spacing: -0.01em;
+}
+
+.footer-brand-name em {
+  font-style: italic;
+  color: var(--color-accent);
+}
+
+.footer-desc {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  line-height: 1.7;
+  max-width: 300px;
+  margin-bottom: var(--space-6);
+}
+
+.footer-socials {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.social-btn {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  transition: border-color 0.2s, color 0.2s, transform 0.3s var(--ease-out-back);
+}
+
+.social-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  transform: translateY(-3px);
+}
+
+.footer-col-title {
+  font-size: var(--text-xs);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-5);
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.footer-links a {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  transition: color 0.2s;
+  padding-bottom: 2px;
+  border-bottom: 1px solid transparent;
+  display: inline;
+}
+
+.footer-links a:hover {
+  color: var(--color-text-primary);
+  border-bottom-color: var(--color-border-subtle);
+}
+
+.footer-bottom {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-copy {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  letter-spacing: 0.06em;
+}
+
+.footer-do {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: var(--text-sm);
+  color: rgba(196,151,58,0.35);
+}
+
+/* ═══════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════ */
+@media (max-width: 1024px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-right {
+    display: none;
+  }
+  .about-inner { grid-template-columns: 1fr; gap: var(--space-7); }
+  .about-left { position: static; }
+  .reviews-grid { grid-template-columns: 1fr; }
+  .info-inner { grid-template-columns: 1fr; gap: var(--space-7); }
+  .footer-inner { grid-template-columns: 1fr; gap: var(--space-7); }
+  .footer-desc { max-width: 100%; }
+}
+
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .about-right { grid-template-columns: 1fr; }
+  .resenas-header { grid-template-columns: 1fr; }
+  .score-display { text-align: left; }
+  .carta-grid { grid-template-columns: 1fr; }
+  .footer-bottom { flex-direction: column; gap: var(--space-3); text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-follower" id="cursorFollower"></div>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <a href="#inicio" class="nav-logo">San <em>Agustín</em></a>
+  <ul class="nav-links">
+    <li><a href="#nosotros" class="nav-link">Nosotros</a></li>
+    <li><a href="#carta" class="nav-link">Carta</a></li>
+    <li><a href="#resenas" class="nav-link">Reseñas</a></li>
+    <li><a href="#horarios" class="nav-link">Horarios</a></li>
+    <li><a href="tel:968781314" class="nav-cta btn-magnetic">Reservar · 968 78 13 14</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="hero-left">
+    <p class="hero-eyebrow">
+      <span class="hero-eyebrow-line"></span>
+      Jumilla · Murcia
+    </p>
+    <h1 class="hero-title">
+      <span class="word-wrap"><span class="word">Cocina</span></span>
+      <span class="word-wrap"><span class="word">de <em>raíz</em></span></span>
+      <span class="word-wrap"><span class="word">murciana</span></span>
+    </h1>
+    <p class="hero-subtitle">Tradición, producto local y el alma genuina de Jumilla en cada plato. Desde el corazón de la D.O. Monastrell.</p>
+    <div class="hero-actions">
+      <a href="tel:968781314" class="btn-primary btn-magnetic">Llamar y reservar</a>
+      <a href="#carta" class="btn-ghost btn-magnetic">Ver la carta</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-rating-block">
+      <div class="rating-number">4.4</div>
+      <div class="rating-stars">
+        <svg class="star" viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+        <svg class="star half" viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+      </div>
+      <p class="rating-label">Google Reviews</p>
+    </div>
+
+    <div class="hero-info-list">
+      <div class="hero-info-item">
+        <span class="hero-info-label">Dirección</span>
+        <span class="hero-info-value">Av. Ntra. Sra. de la Asunción, 62<br>30520 Jumilla, Murcia</span>
+      </div>
+      <div class="hero-info-item">
+        <span class="hero-info-label">Teléfono</span>
+        <span class="hero-info-value"><a href="tel:968781314" style="border-bottom:1px solid var(--color-border-subtle)">968 78 13 14</a></span>
+      </div>
+      <div class="hero-info-item">
+        <span class="hero-info-label">Servicios</span>
+        <span class="hero-info-value">Comedor privado · Cócteles · Wi-Fi</span>
+      </div>
+      <div class="hero-info-item">
+        <span class="hero-info-label">Precio medio</span>
+        <span class="hero-info-value">20 — 30 €</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span class="scroll-text">Descubrir</span>
+  </div>
+</section>
+
+<!-- NOSOTROS -->
+<section class="about" id="nosotros">
+  <div class="about-inner">
+    <div class="about-left reveal">
+      <p class="section-eyebrow">Quiénes somos</p>
+      <h2 class="section-title">Tradición<br><em>jumillana</em></h2>
+      <p class="about-lead">"Comida muy buena casera y en su punto. Repetiré."</p>
+      <p class="about-body">En el corazón de Jumilla llevamos décadas siendo referente de la gastronomía murciana. Cocina honesta, de mercado, con los productos de nuestra tierra como protagonistas.</p>
+    </div>
+
+    <div class="about-right">
+      <div class="about-stat reveal" style="transition-delay:0.1s">
+        <div class="stat-num" data-count="4.4" data-decimal="1">4.4</div>
+        <span class="stat-label-text">Valoración Google</span>
+      </div>
+      <div class="about-stat reveal" style="transition-delay:0.15s">
+        <div class="stat-num">20–30<span style="font-size:0.5em">€</span></div>
+        <span class="stat-label-text">Precio medio por persona</span>
+      </div>
+      <div class="about-feature reveal" style="transition-delay:0.2s; grid-column: 1 / -1;">
+        <p class="feature-label">Producto local</p>
+        <h3 class="feature-title">Cocina de la tierra</h3>
+        <p class="feature-desc">Desde la mojama con almendras y los gazpachos jumillanos hasta el cabrito lechal — la despensa de la comarca como punto de partida de cada elaboración.</p>
+      </div>
+      <div class="about-feature reveal" style="transition-delay:0.25s">
+        <p class="feature-label">D.O. Jumilla</p>
+        <h3 class="feature-title">Vinos Monastrell</h3>
+        <p class="feature-desc">Carta extensa de vinos de la denominación de origen, con selecciones exclusivas de bodegas locales.</p>
+      </div>
+      <div class="about-feature reveal" style="transition-delay:0.3s">
+        <p class="feature-label">Espacio</p>
+        <h3 class="feature-title">Salón privado</h3>
+        <p class="feature-desc">Bodeguilla-reservado disponible para grupos y celebraciones, con servicio diferenciado.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CARTA -->
+<section class="carta" id="carta">
+  <div class="carta-inner">
+    <p class="section-eyebrow reveal">Nuestra carta</p>
+    <h2 class="section-title reveal" style="transition-delay:0.1s">Gastronomía <em>de Jumilla</em></h2>
+
+    <div class="carta-tabs" role="tablist">
+      <button class="carta-tab active" onclick="switchCarta(this,'entrantes')" role="tab">Entrantes</button>
+      <button class="carta-tab" onclick="switchCarta(this,'primeros')" role="tab">Primeros</button>
+      <button class="carta-tab" onclick="switchCarta(this,'pescados')" role="tab">Pescados</button>
+      <button class="carta-tab" onclick="switchCarta(this,'carnes')" role="tab">Carnes</button>
+      <button class="carta-tab" onclick="switchCarta(this,'postres')" role="tab">Postres</button>
+    </div>
+
+    <div id="entrantes" class="carta-panel active">
+      <div class="carta-grid">
+        <div class="carta-item"><div class="carta-item-info"><div class="carta-item-name">Mojama con almendras<span class="carta-tag">Recomendado</span></div><div class="carta-item-desc">Producto local · precio por unidad</div></div><div class="carta-price">2,10€</div></div>
+        <div class="carta-item"><div class="carta-item-info"><div class="carta-item-name">Croqueta de gachamiga con "orugas"<span class="carta-tag">Casero</span></div><div class="carta-item-desc">Ración 4 uds. / Media 2 uds.</div></div><div class="carta-price">7,20€</div></div>
+        <div class="carta-item"><div class="carta-item-info"><div class="carta-item-name">Marinera murciana con anchoa</div><div class="carta-item-desc">También disponible con boquerón o bicicleta</div></div><div class="carta-price">desde 1,90€</div></div>
+        <div class="carta-item"><div class="carta-item-info"><div class="carta-item-name">"Pañuelico" de queso<span class="carta-tag">Casero</span></div><div class="carta-item-desc">Ración 4 uds. / Media 2 uds.</div></div><div class="carta-price">10,00€</div></div>
+        <div class="carta-item"><div class="carta-item-info"><div class="carta-item-name">Empanadilla de cabrito lechal<span class="carta-tag">Casero</span></div><div class="carta-item-desc">Producto local · ración / media ración</div></div><div class="carta-price">10,00€</div></div>
+        <div class="carta-item"><div class="carta-item-info"><div class="carta-item-name">Delicia de bacalao<span class="carta-tag">Casero</span></div><div class="carta-item-desc">Ración 4 uds. / Media 2 uds.</div></div><div class="carta-price">9,60€</div></div>
+        <div class="carta-item"><div class="carta-item-info"><div class="carta-item-name">Queso fresco de cabra frito<span class="carta-tag">Local</span></div><div class="carta-item-desc">Ración / Media ración</div></div><div class="carta-price">10,00€</div></div>
+        <div class="carta-item"><div class="carta-item-info"><div class="carta-item-name">Hueva de mújol con almendras</div><div class="carta-item-desc">Producto local · por unidad</div></div><div class="carta-price">1,90€</div></div>
+        <div class="carta-item"><div class="carta-item-info"><div class="carta-item-name">Jamón ibérico</div><div class="carta-item-desc">Ración / Media ración</div></div><div class="carta-price">22,00€</div></div>
+        <div class="carta-item"><div class="carta-item-info"><div class="carta-item-name">Revuelto de morcilla con ajos tiernos<span class="carta-tag">Casero</span></div><div class="carta-item-desc">Ración</div></div><div class="carta-price">15,00€</div></div>
+        <div class="carta-item"><div class="carta-item-info"><div class="carta-item-name">Tortilla española<span class="carta-tag">Casero</span></div><div class="carta-item-desc">Ración</div></div><div class="carta-price">14,00€</div></div>
+        <div class="carta-item"><div class="carta-item-info"><div class="carta-item-name">Rabo frito</div><div class="carta-item-desc">Rabo de cerdo · Ración / Media / Tapa</div></div><div class="carta-price">desde 3,50€</div></div>
+      </div>
+    </div>
+
+    <div id="primeros" class="carta-panel">
+      <div class="carta-grid">
+        <div class="carta-item"><div class="carta-item-info"><div class="carta-item-name">Gazpachos jumillanos<span class="carta-tag">Especialidad</span></div><div class="carta-item-desc">Plato tradicional de la comarca</div></div><div class="carta-price">14,00€</div></div>
+        <div class="carta-item"><div class="carta-item-info"><div class="carta-item-name">Patatas a la murciana<span class="carta-tag">Casero</span></div><div class="carta-item-desc">Con huevos, jamón y pimentón</div></div><div class="carta-price">18,00€</div></div>
+        <div class="carta-item"><div class="carta-item-info"><div class="carta-item-name">Revuelto de espárragos con gambas<span class="carta-tag">Casero</span></div><div class="carta-item-desc">Ración</div></div><div class="carta-price">15,00€</div></div>
+        <div class="carta-item"><div class="carta-item-info"><div class="carta-item-name">Tortilla de gambas<span class="carta-tag">Casero</span></div><div class="carta-item-desc">Ración</div></div><div class="carta-price">14,00€</div></div>
+      </div>
+    </div>
+
+    <div id="pescados" class="carta-panel">
+      <div class="carta-grid">
+        <div class="carta-item"><div class="carta-item-info"><div class="carta-item-name">Rodaballo confitado<span class="carta-tag">Chef</span></div><div class="carta-item-desc">Sugerencia del chef</div></div><div class="carta-price">18,00€</div></div>
+        <div class="carta-item"><div class="carta-item-info"><div class="carta-item-name">Bacalao confitado a la jumillana</div><div class="carta-item-desc">Receta tradicional de la comarca</div></div><div class="carta-price">16,00€</div></div>
+        <div class="carta-item"><div class="carta-item-info"><div class="carta-item-name">"Chanquetes" con huevos rotos y hueva de mújol</div><div class="carta-item-desc">Pez platino, huevos, hueva de mújol · para 4–5 pers.</div></div><div class="carta-price">16,00€</div></div>
+      </div>
+    </div>
+
+    <div id="carnes" class="carta-panel">
+      <div class="carta-grid">
+        <div class="carta-item"><div class="carta-item-info"><div class="carta-item-name">Cabrito frito con ajos<span class="carta-tag">Local</span></div><div class="carta-item-desc">Producto local de la comarca</div></div><div class="carta-price">19,00€</div></div>
+        <div class="carta-item"><div class="carta-item-info"><div class="carta-item-name">Morro con salsa de ajo y perejil</div><div class="carta-item-desc">Ración / Media ración</div></div><div class="carta-price">12,00€</div></div>
+      </div>
+    </div>
+
+    <div id="postres" class="carta-panel">
+      <div class="carta-grid">
+        <div class="carta-item"><div class="carta-item-info"><div class="carta-item-name">Tarta de zanahoria</div><div class="carta-item-desc">Elaboración propia</div></div><div class="carta-price">6,00€</div></div>
+        <div class="carta-item"><div class="carta-item-info"><div class="carta-item-name">Pan de Calatrava Maridaje Oro</div><div class="carta-item-desc">Postre tradicional murciano</div></div><div class="carta-price">11,50€</div></div>
+        <div class="carta-item"><div class="carta-item-info"><div class="carta-item-name">Tabla de quesos</div><div class="carta-item-desc">Ración / Media ración</div></div><div class="carta-price">16,00€</div></div>
+      </div>
+    </div>
+
+    <div class="carta-note">
+      <p>Precios con IVA incluido (10%). El servicio en salón privado-bodeguilla tiene un incremento del 10%. Consulte disponibilidad de productos de temporada y sugerencias del día.</p>
+    </div>
+
+    <div class="carta-cta-row">
+      <a href="https://sanagustin.buenacarta.com/" target="_blank" class="btn-dark btn-magnetic">Carta digital completa</a>
+      <a href="https://sanagustin.buenacarta.com/" target="_blank" class="carta-full-link">Con vinos D.O. Jumilla, menús y licores</a>
+    </div>
+  </div>
+</section>
+
+<!-- RESEÑAS -->
+<section class="resenas" id="resenas">
+  <div class="resenas-inner">
+    <div class="resenas-header">
+      <div class="reveal">
+        <p class="section-eyebrow">Opiniones</p>
+        <h2 class="section-title">Lo que dicen<br>nuestros <em>clientes</em></h2>
+      </div>
+      <div class="score-display reveal" style="transition-delay:0.15s">
+        <div class="score-big">4.4</div>
+        <p class="score-sub">Google Reviews</p>
+      </div>
+    </div>
+
+    <div class="reviews-grid">
+      <div class="review-card featured reveal" style="transition-delay:0.1s">
+        <span class="review-quote-mark">"</span>
+        <p class="review-text">Excelente experiencia en el restaurante San Agustín de Jumilla. Desde el momento en que entras, el ambiente es acogedor y el trato es cercano y profesional. La comida estaba deliciosa, con productos de gran calidad y platos bien presentados. Se nota el cuidado en cada detalle, tanto en la cocina como en el servicio.</p>
+        <div class="review-footer">
+          <div>
+            <div class="review-author-name">Blas López</div>
+            <div class="review-author-meta">Local Guide · hace 2 meses · Cena 20–30€</div>
+          </div>
+          <div class="review-stars-small">
+            <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+            <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+            <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+            <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+            <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card reveal" style="transition-delay:0.2s">
+        <span class="review-quote-mark">"</span>
+        <p class="review-text">Soy transportista y lo encontré por casualidad. Solo ver el local y el ambiente me gustó. Comida muy buena casera y en su punto. El trato de los camareros inmejorable. Lo recomiendo un cien por cien.</p>
+        <div class="review-footer">
+          <div>
+            <div class="review-author-name">Adrià Rodríguez</div>
+            <div class="review-author-meta">Local Guide · hace 3 meses</div>
+          </div>
+          <div class="review-stars-small">
+            <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+            <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+            <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+            <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+            <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card reveal" style="transition-delay:0.3s">
+        <span class="review-quote-mark">"</span>
+        <p class="review-text">Muy buen sitio, buena comida, precio muy razonable, un vino muy rico y unos camareros muy atentos. Recomendaciones de la mojama con almendras y los saquitos.</p>
+        <div class="review-footer">
+          <div>
+            <div class="review-author-name">Jose Caballero</div>
+            <div class="review-author-meta">97 reseñas · hace 5 meses · 20–30€</div>
+          </div>
+          <div class="review-stars-small">
+            <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+            <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+            <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+            <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+            <svg viewBox="0 0 24 24"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HORARIOS + CONTACTO -->
+<section class="info" id="horarios">
+  <div class="info-inner">
+    <div class="reveal">
+      <p class="section-eyebrow">Cuándo visitarnos</p>
+      <h2 class="section-title">Horarios de <em>apertura</em></h2>
+      <table class="hours-table" aria-label="Horarios del restaurante">
+        <tbody>
+          <tr id="row-lun"><td class="day">Lunes</td><td class="time closed">Cerrado</td></tr>
+          <tr id="row-mar"><td class="day">Martes</td><td class="time">9:00 — 23:00</td></tr>
+          <tr id="row-mie"><td class="day">Miércoles</td><td class="time">9:00 — 23:00</td></tr>
+          <tr id="row-jue"><td class="day">Jueves</td><td class="time">9:00 — 23:00</td></tr>
+          <tr id="row-vie"><td class="day">Viernes</td><td class="time">9:00 — 23:00</td></tr>
+          <tr id="row-sab"><td class="day">Sábado</td><td class="time">9:00 — 23:00</td></tr>
+          <tr id="row-dom"><td class="day">Domingo</td><td class="time">9:00 — 16:30</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="reveal" style="transition-delay:0.15s">
+      <p class="section-eyebrow">Dónde estamos</p>
+      <h2 class="section-title">Contacto e <em>información</em></h2>
+      <div class="contact-block">
+        <div class="contact-item">
+          <span class="contact-label">Dirección</span>
+          <span class="contact-value">Av. Ntra. Sra. de la Asunción, 62<br>30520 Jumilla, Murcia</span>
+        </div>
+        <div class="contact-item">
+          <span class="contact-label">Teléfono</span>
+          <span class="contact-value"><a href="tel:968781314">968 78 13 14</a></span>
+        </div>
+        <div class="contact-item">
+          <span class="contact-label">Carta</span>
+          <span class="contact-value"><a href="https://sanagustin.buenacarta.com/" target="_blank">sanagustin.buenacarta.com</a></span>
+        </div>
+        <div class="contact-item">
+          <span class="contact-label">Redes</span>
+          <span class="contact-value">
+            <a href="https://www.facebook.com/restaurantesanagustin/" target="_blank">Facebook</a>
+            &ensp;·&ensp;
+            <a href="https://www.instagram.com/sanagustindejumilla/" target="_blank">Instagram</a>
+          </span>
+        </div>
+        <div class="contact-item">
+          <span class="contact-label">Servicios</span>
+          <span class="contact-value">Comedor privado · Buenos cócteles · Wi-Fi</span>
+        </div>
+      </div>
+      <a href="https://goo.gl/maps/7kMNw5CFMBRe4FBo9" target="_blank" class="maps-link">
+        Cómo llegar
+        <span class="maps-arrow"></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <span class="footer-brand-name">San <em>Agustín</em></span>
+      <p class="footer-desc">Cocina murciana de tradición en el corazón de Jumilla. Producto local, vinos D.O. Monastrell y el calor de siempre.</p>
+      <div class="footer-socials">
+        <a href="https://www.facebook.com/restaurantesanagustin/" target="_blank" class="social-btn" aria-label="Facebook">Fb</a>
+        <a href="https://www.instagram.com/sanagustindejumilla/" target="_blank" class="social-btn" aria-label="Instagram">Ig</a>
+        <a href="https://goo.gl/maps/7kMNw5CFMBRe4FBo9" target="_blank" class="social-btn" aria-label="Google Maps">Gm</a>
+      </div>
+    </div>
+    <div>
+      <p class="footer-col-title">Navegación</p>
+      <ul class="footer-links">
+        <li><a href="#nosotros">Nosotros</a></li>
+        <li><a href="#carta">Carta</a></li>
+        <li><a href="#resenas">Reseñas</a></li>
+        <li><a href="#horarios">Horarios</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Contacto</p>
+      <ul class="footer-links">
+        <li><a href="tel:968781314">968 78 13 14</a></li>
+        <li><a href="https://sanagustin.buenacarta.com/" target="_blank">Carta digital</a></li>
+        <li><a href="https://goo.gl/maps/7kMNw5CFMBRe4FBo9" target="_blank">Cómo llegar</a></li>
+        <li><a href="https://www.instagram.com/sanagustindejumilla/" target="_blank">Instagram</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2025 Restaurante San Agustín · Jumilla, Murcia</p>
+    <p class="footer-do">D.O. Jumilla — Monastrell & tradición</p>
+  </div>
+</footer>
+
+<script>
+/* ═══════════════════════════════════
+   CURSOR PERSONALIZADO
+═══════════════════════════════════ */
+(function() {
+  const dot = document.getElementById('cursorDot');
+  const follower = document.getElementById('cursorFollower');
+  if (!dot || !follower) return;
+
+  let mouseX = 0, mouseY = 0;
+  let followerX = 0, followerY = 0;
+  let animId;
+
+  document.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    dot.style.left = mouseX + 'px';
+    dot.style.top = mouseY + 'px';
+  }, { passive: true });
+
+  function animateCursor() {
+    followerX += (mouseX - followerX) * 0.1;
+    followerY += (mouseY - followerY) * 0.1;
+    follower.style.left = Math.round(followerX) + 'px';
+    follower.style.top = Math.round(followerY) + 'px';
+    animId = requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+
+  document.querySelectorAll('a, button, [data-cursor]').forEach(el => {
+    el.addEventListener('mouseenter', () => follower.classList.add('hover'));
+    el.addEventListener('mouseleave', () => follower.classList.remove('hover'));
+  });
+})();
+
+/* ═══════════════════════════════════
+   PAGE LOAD SEQUENCE
+═══════════════════════════════════ */
+(function() {
+  const nav = document.getElementById('nav');
+  const eyebrowLine = document.querySelector('.hero-eyebrow-line');
+  const words = document.querySelectorAll('.hero-title .word');
+  const subtitle = document.querySelector('.hero-subtitle');
+  const actions = document.querySelector('.hero-actions');
+  const heroRight = document.querySelector('.hero-right');
+  const heroScroll = document.querySelector('.hero-scroll');
+
+  // Nav
+  setTimeout(() => {
+    nav.style.transition = 'opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1)';
+    nav.style.opacity = '1';
+    nav.style.transform = 'translateY(0)';
+  }, 100);
+
+  // Eyebrow line
+  setTimeout(() => {
+    if (eyebrowLine) {
+      eyebrowLine.style.transition = 'transform 0.6s cubic-bezier(0.16,1,0.3,1)';
+      eyebrowLine.style.transform = 'scaleX(1)';
+    }
+  }, 300);
+
+  // Words staggered
+  words.forEach((word, i) => {
+    word.style.display = 'block';
+    word.style.opacity = '0';
+    word.style.transform = 'translateY(60px)';
+    setTimeout(() => {
+      word.style.transition = 'opacity 0.85s cubic-bezier(0.16,1,0.3,1), transform 0.85s cubic-bezier(0.16,1,0.3,1)';
+      word.style.opacity = '1';
+      word.style.transform = 'translateY(0)';
+    }, 400 + i * 100);
+  });
+
+  // Subtitle
+  setTimeout(() => {
+    if (subtitle) {
+      subtitle.style.transition = 'opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1)';
+      subtitle.style.opacity = '1';
+      subtitle.style.transform = 'translateY(0)';
+    }
+  }, 750);
+
+  // Actions
+  setTimeout(() => {
+    if (actions) {
+      actions.style.transition = 'opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1)';
+      actions.style.opacity = '1';
+      actions.style.transform = 'translateY(0)';
+    }
+  }, 900);
+
+  // Hero right
+  setTimeout(() => {
+    if (heroRight) {
+      heroRight.style.transition = 'opacity 1s cubic-bezier(0.16,1,0.3,1), transform 1s cubic-bezier(0.16,1,0.3,1)';
+      heroRight.style.opacity = '1';
+      heroRight.style.transform = 'translateX(0)';
+    }
+  }, 600);
+
+  // Scroll indicator
+  setTimeout(() => {
+    if (heroScroll) {
+      heroScroll.style.transition = 'opacity 0.8s cubic-bezier(0.16,1,0.3,1)';
+      heroScroll.style.opacity = '1';
+    }
+  }, 1100);
+})();
+
+/* ═══════════════════════════════════
+   NAVBAR SCROLL STATE
+═══════════════════════════════════ */
+(function() {
+  const nav = document.getElementById('nav');
+  const onScroll = () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+})();
+
+/* ═══════════════════════════════════
+   SCROLL REVEAL — IntersectionObserver
+═══════════════════════════════════ */
+(function() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.reveal, .reveal-clip').forEach(el => observer.observe(el));
+})();
+
+/* ═══════════════════════════════════
+   MAGNETIC BUTTONS
+═══════════════════════════════════ */
+(function() {
+  document.querySelectorAll('.btn-magnetic').forEach(btn => {
+    btn.addEventListener('mousemove', (e) => {
+      const rect = btn.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      btn.style.transform = `translate(${x * 0.25}px, ${y * 0.25}px)`;
+      btn.style.transition = 'transform 0.1s';
+    });
+    btn.addEventListener('mouseleave', () => {
+      btn.style.transform = 'translate(0, 0)';
+      btn.style.transition = 'transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
+    });
+  });
+})();
+
+/* ═══════════════════════════════════
+   CARTA TABS
+═══════════════════════════════════ */
+function switchCarta(btn, panelId) {
+  document.querySelectorAll('.carta-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.carta-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(panelId).classList.add('active');
+}
+
+/* ═══════════════════════════════════
+   HOY DESTACADO EN HORARIOS
+═══════════════════════════════════ */
+(function() {
+  const keys = ['dom','lun','mar','mie','jue','vie','sab'];
+  const todayKey = keys[new Date().getDay()];
+  const row = document.getElementById('row-' + todayKey);
+  if (row) row.classList.add('today');
+})();
+</script>
+</body>
+</html>
